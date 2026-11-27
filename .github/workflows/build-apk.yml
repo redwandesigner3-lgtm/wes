@@ -29,7 +29,17 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace --no-daemon
+        run: |
+          set +e
+          ./gradlew assembleDebug --stacktrace --no-daemon > build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            msg=$(grep -m1 -A25 "What went wrong" build.log | cut -c1-300)
+            [ -z "$msg" ] && msg=$(grep -v "^\s*at " build.log | tail -40 | cut -c1-300)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=Gradle failure::$msg"
+          fi
+          exit $code
 
       - uses: actions/upload-artifact@v4
         with:
