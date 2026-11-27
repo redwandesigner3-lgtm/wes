@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cine_bg">
+
+    <!-- Full-screen OpenGL ES 3.0/3.1 Live Viewfinder (TextureView avoids SurfaceView hole-punch black screen) -->
+    <TextureView
+        android:id="@+id/viewfinder_texture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Subtle Photo Shutter Flash Overlay -->
+    <View
+        android:id="@+id/shutter_flash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="#FFFFFFFF"
+        android:visibility="gone" />
+
+    <!-- Toggleable Rule-of-Thirds & Cinema Crosshair Grid -->
+    <com.example.cinema.RuleOfThirdsOverlayView
+        android:id="@+id/grid_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="visible" />
+
+    <!-- Open Camera-inspired Pro Cinema HUD Container -->
+    <FrameLayout
+        android:id="@+id/hud_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- TOP QUICK BAR & TELEMETRY -->
+        <LinearLayout
+            android:id="@+id/top_hud_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp">
+
+            <!-- Quick Bar (HorizontalScrollView prevents clipping on compact screens) -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Mode Format Switcher: S-LOG3 10-BIT / JPEG vs RAW DNG -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_hud_panel"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="4dp">
+
+                        <Button
+                            android:id="@+id/btn_mode_slog3"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_hud_pill_active"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/mode_slog3"
+                            android:textColor="@color/cine_text_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_mode_rawdng"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@android:color/transparent"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/mode_raw_dng"
+                            android:textColor="@color/cine_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Resolution Toggle -->
+                    <Button
+                        android:id="@+id/btn_resolution"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_resolution_button"
+                        android:minWidth="56dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="4K"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- FPS Toggle -->
+                    <Button
+                        android:id="@+id/btn_fps"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_fps_button"
+                        android:minWidth="60dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="24fps"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- White Balance Kelvin Button -->
+                    <Button
+                        android:id="@+id/btn_wb"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_wb_button"
+                        android:minWidth="64dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="5600K"
+                        android:textColor="@color/cine_accent_cyan"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- Exposure Compensation Button -->
+                    <Button
+                        android:id="@+id/btn_ev"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_ev_button"
+                        android:minWidth="60dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="EV 0.0"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- Rec.709 Monitoring LUT Toggle -->
+                    <Button
+                        android:id="@+id/btn_lut"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill_active"
+                        android:contentDescription="@string/cd_lut_toggle"
+                        android:minWidth="68dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="@string/lut_rec709"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <!-- Rule-of-Thirds Grid Toggle -->
+                    <ImageButton
+                        android:id="@+id/btn_grid"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill_active"
+                        android:contentDescription="@string/cd_grid_toggle"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_grid" />
+
+                    <!-- Histogram Toggle -->
+                    <ImageButton
+                        android:id="@+id/btn_histogram"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill_active"
+                        android:contentDescription="@string/cd_histogram_toggle"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_histogram" />
+
+                    <!-- Zebra Toggle -->
+                    <ImageButton
+                        android:id="@+id/btn_zebra"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_zebra_toggle"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_zebra" />
+
+                    <!-- Focus Peaking Toggle -->
+                    <ImageButton
+                        android:id="@+id/btn_focus_peak"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_focus_peaking_toggle"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_focus_peak" />
+
+                    <!-- Settings Gear -->
+                    <ImageButton
+                        android:id="@+id/btn_settings"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_settings_button"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_settings" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Telemetry Strip: Storage, Bitrate, Drop Count, Timecode, Live Histogram -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:id="@+id/telemetry_left_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_alignParentTop="true"
+                    android:background="@drawable/bg_hud_panel"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/tv_storage_monitor"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="FREE -- GB • 120 Mbps • DROP 0"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/rec_indicator_dot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@color/cine_record_red"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tv_timecode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="@string/timecode_zero"
+                            android:textColor="@color/cine_accent_orange"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_pipeline_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="monospace"
+                            android:text="REAR • S-LOG3"
+                            android:textColor="@color/cine_accent_cyan"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Real-Time Luminance Histogram Scope -->
+                <com.example.cinema.WaveformHistogramView
+                    android:id="@+id/histogram_view"
+                    android:layout_width="132dp"
+                    android:layout_height="56dp"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentEnd="true"
+                    android:visibility="visible" />
+            </RelativeLayout>
+
+            <!-- Hardware Status Banner (Informational when running GPU OES fallback) -->
+            <LinearLayout
+                android:id="@+id/hardware_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_hud_panel"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_hardware_banner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/cine_accent_cyan"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_banner_details"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_hud_pill"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="INFO"
+                    android:textColor="@color/cine_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- BOTTOM PRO MANUAL CONTROLS & MAIN ACTION DOCK -->
+        <LinearLayout
+            android:id="@+id/bottom_hud_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="12dp">
+
+            <!-- Contextual WB Kelvin / EV Compensation Bar -->
+            <LinearLayout
+                android:id="@+id/contextual_slider_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_hud_panel"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_contextual_label"
+                    android:layout_width="76dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="WB 5600K"
+                    android:textColor="@color/cine_accent_cyan"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seek_contextual"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="52"
+                    android:progressTint="@color/cine_accent_cyan"
+                    android:thumbTint="@color/cine_text_primary" />
+
+                <Button
+                    android:id="@+id/btn_contextual_auto"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_hud_pill"
+                    android:minWidth="56dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="LOCK"
+                    android:textColor="@color/cine_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Pro Manual Sliders: ISO, Shutter Speed/Angle, Manual Focus -->
+            <LinearLayout
+                android:id="@+id/manual_sliders_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_hud_panel"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp">
+
+                <!-- ISO Slider Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="@string/label_iso"
+                        android:textColor="@color/cine_text_secondary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <SeekBar
+                        android:id="@+id/seek_iso"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:max="1000"
+                        android:progress="250"
+                        android:progressTint="@color/cine_accent_orange"
+                        android:thumbTint="@color/cine_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_iso_value"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:gravity="end"
+                        android:text="400"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Shutter Speed / Angle Slider Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="@string/label_shutter"
+                        android:textColor="@color/cine_text_secondary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <SeekBar
+                        android:id="@+id/seek_shutter"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:max="1000"
+                        android:progress="450"
+                        android:progressTint="@color/cine_accent_orange"
+                        android:thumbTint="@color/cine_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_shutter_value"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:gravity="end"
+                        android:text="1/48 • 180°"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Manual Focus Distance Slider Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="@string/label_focus"
+                        android:textColor="@color/cine_text_secondary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <SeekBar
+                        android:id="@+id/seek_focus"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:max="1000"
+                        android:progress="0"
+                        android:progressTint="@color/cine_accent_cyan"
+                        android:thumbTint="@color/cine_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_focus_value"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:gravity="end"
+                        android:text="MF ∞"
+                        android:textColor="@color/cine_accent_cyan"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Photo / Video Mode Switcher Pill -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_hud_panel"
+                android:contentDescription="@string/cd_photo_video_switch"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="3dp">
+
+                <Button
+                    android:id="@+id/btn_type_photo"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@android:color/transparent"
+                    android:minWidth="72dp"
+                    android:minHeight="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/mode_photo"
+                    android:textColor="@color/cine_text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_type_video"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_hud_pill_active"
+                    android:minWidth="72dp"
+                    android:minHeight="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/mode_video"
+                    android:textColor="@color/cine_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Main Action Row: Sliders + Summary | Record/Shutter | Front/Rear + Audio Meter -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btn_toggle_sliders"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_hud_pill_active"
+                        android:contentDescription="@string/cd_manual_panel_toggle"
+                        android:padding="12dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_sliders" />
+
+                    <TextView
+                        android:id="@+id/tv_exposure_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_hud_panel"
+                        android:fontFamily="monospace"
+                        android:paddingStart="6dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="6dp"
+                        android:paddingBottom="4dp"
+                        android:text="ISO 400\n1/48s"
+                        android:textColor="@color/cine_text_primary"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <!-- Tactile Open Camera Record / Photo Shutter Button -->
+                <ImageButton
+                    android:id="@+id/btn_record"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/bg_record_idle"
+                    android:contentDescription="@string/cd_record_button" />
+
+                <!-- Right Side: Front/Rear Camera Switch + Audio Level Meter -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/audio_meter_container"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_hud_panel"
+                        android:gravity="end"
+                        android:orientation="vertical"
+                        android:padding="5dp">
+
+                        <com.example.cinema.AudioLevelMeterView
+                            android:id="@+id/audio_meter"
+                            android:layout_width="72dp"
+                            android:layout_height="18dp" />
+
+                        <TextView
+                            android:id="@+id/tv_audio_db"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:text="48k -60dB"
+                            android:textColor="@color/cine_text_secondary"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btn_switch_camera"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_hud_pill"
+                        android:contentDescription="@string/cd_switch_camera"
+                        android:padding="11dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_flip_camera" />
+                </LinearLayout>
+            </RelativeLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Material 3 Compose Overlay for Permission Gate, Settings Sheet, & Hardware Diagnostics -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/compose_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">CineLog RAW</string>
+    <string name="cd_record_button">Record video or capture photo</string>
+    <string name="cd_settings_button">Open camera and pipeline settings</string>
+    <string name="cd_grid_toggle">Toggle rule of thirds grid</string>
+    <string name="cd_histogram_toggle">Toggle live histogram overlay</string>
+    <string name="cd_zebra_toggle">Toggle highlight zebra warnings</string>
+    <string name="cd_lut_toggle">Toggle Rec.709 monitoring LUT</string>
+    <string name="cd_focus_peaking_toggle">Toggle focus peaking overlay</string>
+    <string name="cd_wb_button">Adjust white balance Kelvin</string>
+    <string name="cd_ev_button">Adjust exposure compensation</string>
+    <string name="cd_resolution_button">Switch recording resolution</string>
+    <string name="cd_fps_button">Switch recording frame rate</string>
+    <string name="cd_manual_panel_toggle">Toggle manual exposure and focus sliders</string>
+    <string name="cd_switch_camera">Switch between front and rear camera</string>
+    <string name="cd_photo_video_switch">Switch between Photo and Video capture</string>
+    <string name="mode_slog3">S-LOG3 MP4</string>
+    <string name="mode_rec709_mp4">REC.709 MP4</string>
+    <string name="mode_raw_dng">RAW DNG</string>
+    <string name="mode_jpeg">JPEG</string>
+    <string name="mode_photo">PHOTO</string>
+    <string name="mode_video">VIDEO</string>
+    <string name="lut_rec709">709 LUT</string>
+    <string name="lut_slog3">S-LOG3</string>
+    <string name="label_iso">ISO</string>
+    <string name="label_shutter">SHUTTER</string>
+    <string name="label_focus">FOCUS</string>
+    <string name="label_wb">WB</string>
+    <string name="label_ev">EV</string>
+    <string name="timecode_zero">00:00:00:00</string>
+</resources>

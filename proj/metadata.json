@@ -1,0 +1,6 @@
+{
+  "name": "CineLog RAW",
+  "description": "Professional Android cinema camera with direct Camera2 RAW_SENSOR capture, real-time OpenGL ES 3.1 Bayer-to-Sony S-Log3 / S-Gamut3.Cine GPU pipeline, 10-bit HEVC recording, and CinemaDNG frame sequences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
